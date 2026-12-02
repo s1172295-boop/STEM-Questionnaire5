@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEM 形成性评价与学习动机调查问卷 | SES6045</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Inter & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- 引入轻量级二维码生成库 QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            eduhk: {
+              green: '#006847',
+              dark: '#004d34',
+              light: '#e6f2ee',
+              orange: '#F37021',
+              orangeLight: '#fef0e7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 自定义平滑滚动与李克特圆圈动效 */
+    html {
+      scroll-behavior: smooth;
+    }
+    .likert-circle {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .likert-circle:hover {
+      transform: scale(1.08);
+    }
+    .likert-input:checked + .likert-circle {
+      background-color: #006847;
+      border-color: #006847;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 104, 71, 0.28);
+      transform: scale(1.1);
+    }
+    .likert-input:focus-visible + .likert-circle {
+      outline: 2px solid #F37021;
+      outline-offset: 2px;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(243, 112, 33, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(243, 112, 33, 0); }
+    }
+    .missing-highlight {
+      border-color: #F37021 !important;
+      animation: pulseBorder 1.2s ease-in-out 2;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 顶部导航与科研管理栏 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 课题标识 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-eduhk-green flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
+          STEM
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-eduhk-orange bg-eduhk-orangeLight px-2 py-0.5 rounded-md">
+              SES6045 Research
+            </span>
+            <span class="text-xs text-slate-400 hidden sm:inline">The Education University of Hong Kong</span>
+          </div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight mt-0.5">
+            STEM 形成性评价与学习动机调查系统
+          </h1>
+        </div>
+      </div>
+
+      <!-- 研究者工具按钮组 -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openQrModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-eduhk-green transition">
+          <svg class="w-4 h-4 text-eduhk-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span>扫码 / 分享</span>
+        </button>
+
+        <button type="button" onclick="openDataModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-eduhk-light text-eduhk-green hover:bg-eduhk-green hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>数据与导出</span>
+          <span id="recordCountBadge" class="ml-0.5 px-1.5 py-0.2 text-xs font-bold rounded-full bg-eduhk-green text-white">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 实时作答进度条 -->
+    <div class="w-full bg-slate-100 h-1.5">
+      <div id="progressBar" class="bg-gradient-to-r from-eduhk-green to-eduhk-orange h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- 主体内容区 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 问卷对象切换器（学生版 vs 教师版） -->
+    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-1.5 mb-6">
+      <button type="button" id="tabStudent" onclick="switchRole('student')"
+        class="py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 bg-eduhk-green text-white shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+        </svg>
+        <span>学生调查问卷 (15题)</span>
+      </button>
+
+      <button type="button" id="tabTeacher" onclick="switchRole('teacher')"
+        class="py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+        </svg>
+        <span>教师调查问卷 (15题)</span>
+      </button>
+    </div>
+
+    <!-- 问卷指导语卡片 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 mb-6 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-1.5 h-full bg-eduhk-green"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 id="surveyTitle" class="text-xl sm:text-2xl font-bold text-slate-900">
+          初中生 STEM 课程评价与学习动机调查问卷
+        </h2>
+        <span id="progressText" class="text-xs font-semibold px-3 py-1 rounded-full bg-eduhk-light text-eduhk-green">
+          已完成 0 / 15 题
+        </span>
+      </div>
+      <p id="surveySubtitle" class="text-xs sm:text-sm text-slate-500 mb-3">
+        Exploring the Impact of Incorporating Assessment Mechanisms into STEM Education on Middle School Students' Learning Motivation
+      </p>
+      <div id="surveyInstructions" class="text-sm text-slate-700 bg-slate-50 rounded-xl p-4 border border-slate-100 leading-relaxed">
+        <strong>填答说明：</strong>请回想你本学期参与的 STEM 课程项目（例如：制作智能交通灯系统）。本问卷无对错之分，请根据你的真实感受，在 <strong>1 到 7</strong> 之间点选最符合你情况的数字（<strong>1 = 完全不符合</strong>，<strong>4 = 一般</strong>，<strong>7 = 非常符合</strong>）。
+      </div>
+    </section>
+
+    <!-- 问卷表单主体 -->
+    <form id="questionnaireForm" novalidate>
+      <!-- 基本背景信息模块（动态渲染） -->
+      <section id="demographicSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 mb-6">
+        <!-- 由 JS 动态填充 -->
+      </section>
+
+      <!-- 15道量表题目容器（动态渲染） -->
+      <div id="questionsContainer" class="space-y-4">
+        <!-- 由 JS 动态填充 -->
+      </div>
+
+      <!-- 学生端文末访谈筛选题（仅学生模式显示） -->
+      <section id="interviewScreeningSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 mt-6">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-eduhk-orangeLight text-eduhk-orange">
+            可选附注 · 定性访谈邀请
+          </span>
+        </div>
+        <p class="text-sm sm:text-base font-medium text-slate-800 mb-4">
+          你是否愿意参加约 15 分钟的课后简短访谈，分享你对本次 STEM 课程与评价方式的真实感受？
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 cursor-pointer px-4 py-2.5 rounded-xl border border-slate-200 hover:border-eduhk-green transition">
+            <input type="radio" name="interviewConsent" value="愿意" onchange="toggleInterviewContact(true)" class="w-4 h-4 text-eduhk-green focus:ring-eduhk-green" />
+            <span class="text-sm font-medium text-slate-700">愿意参加</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer px-4 py-2.5 rounded-xl border border-slate-200 hover:border-eduhk-green transition">
+            <input type="radio" name="interviewConsent" value="不愿意" checked onchange="toggleInterviewContact(false)" class="w-4 h-4 text-eduhk-green focus:ring-eduhk-green" />
+            <span class="text-sm font-medium text-slate-700">暂不参加</span>
+          </label>
+        </div>
+        <div id="interviewContactBox" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">姓名 / 昵称</label>
+            <input type="text" id="interviewName" placeholder="例如：陈同学"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-eduhk-green" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">班级 / 联系方式</label>
+            <input type="text" id="interviewClass" placeholder="例如：中一(2)班"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-eduhk-green" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 提交与重置操作区 -->
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <button type="button" onclick="resetCurrentForm()"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          清空重填
+        </button>
+        <button type="submit"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-xl text-base font-bold text-white bg-eduhk-green hover:bg-eduhk-dark shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+          <span>提交问卷并查看维度分析</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <!-- 提交成功与即时均值反馈卡片（默认隐藏） -->
+    <section id="resultSummaryCard" class="hidden bg-white rounded-2xl shadow-md border border-eduhk-green/30 p-6 sm:p-8 mt-6">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-eduhk-light text-eduhk-green flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-slate-900">感谢参与！您的问卷已成功记录</h3>
+          <p class="text-xs sm:text-sm text-slate-500">数据已保存至本地调研库，以下为本次作答的各理论维度均分概览（满分 7.00 分）：</p>
+        </div>
+      </div>
+
+      <div id="dimensionScoresGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+        <!-- 动态渲染维度均分卡片 -->
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <button type="button" onclick="openDataModal()"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-eduhk-light text-eduhk-green hover:bg-eduhk-green hover:text-white transition">
+          查看全部记录 / 导出 CSV
+        </button>
+        <button type="button" onclick="startAnotherResponse()"
+          class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+          继续下一位填写
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+    SES6045 Principles and Methods in STEM Education Research · 调研数据仅用于学术研究与教学改进
+  </footer>
+
+  <!-- 提示消息 Toast（替代 alert） -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl transition-all">
+    <span id="toastIcon" class="text-eduhk-orange font-bold">!</span>
+    <span id="toastMessage">请完成所有必答题</span>
+  </div>
+
+  <!-- 模态框 1：扫码填写与公网部署说明 -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative">
+      <button type="button" onclick="closeQrModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-1">扫码填写问卷与部署说明</h3>
+      <p class="text-xs text-slate-500 mb-4">扫描下方二维码即可在手机端打开当前问卷页面</p>
+
+      <!-- 二维码渲染框 -->
+      <div class="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-4">
+        <div id="qrcodeContainer" class="bg-white p-3 rounded-xl shadow-sm"></div>
+        <p id="currentUrlDisplay" class="text-[11px] text-slate-400 mt-3 break-all text-center max-w-xs"></p>
+      </div>
+
+      <!-- 本地预览提示与托管指南 -->
+      <div class="bg-eduhk-orangeLight/70 border border-eduhk-orange/20 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5 mb-4">
+        <p class="font-bold text-eduhk-orange">如何让全班学生通过手机微信/浏览器扫码？</p>
+        <p>1. 若当前网址为本地文件（<code>file://</code> 或预览沙盒），其他手机无法直接访问。</p>
+        <p>2. 将本页保存为 <code>index.html</code>，免费上传至 <strong>GitHub Pages</strong>、<strong>Vercel</strong> 或 <strong>Netlify Drop</strong>（拖拽即生成公网链接）。</p>
+        <p>3. 打开生成的 <code>https://...</code> 链接后再点此按钮，即可自动生成全班可用的高清二维码！</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="copyCurrentUrl()"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-eduhk-light text-eduhk-green hover:bg-eduhk-green hover:text-white transition">
+          复制当前链接
+        </button>
+        <button type="button" onclick="closeQrModal()"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-700 transition">
+          关闭
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框 2：已收集数据查看与 SPSS/Excel CSV 导出 -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200">
+      <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">已收集调研数据管理 (Local Storage)</h3>
+          <p class="text-xs text-slate-500">支持一键导出带 UTF-8 BOM 的 CSV 文件，可直接导入 SPSS 或 Excel 进行独立样本 t 检验与中介效应分析</p>
+        </div>
+        <button type="button" onclick="closeDataModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 数据表格区 -->
+      <div class="p-5 overflow-auto flex-1">
+        <div id="emptyDataPlaceholder" class="text-center py-12 text-slate-400">
+          <p class="text-sm font-medium">暂无提交记录</p>
+          <p class="text-xs mt-1">完成并提交任意一份学生或教师问卷后，数据将在此实时汇总。</p>
+        </div>
+        <div id="dataTableWrapper" class="hidden overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-slate-50 text-slate-600 font-semibold">
+              <tr>
+                <th class="px-3 py-2.5 text-left">序号</th>
+                <th class="px-3 py-2.5 text-left">问卷类型</th>
+                <th class="px-3 py-2.5 text-left">背景信息</th>
+                <th class="px-3 py-2.5 text-left">各模块均分</th>
+                <th class="px-3 py-2.5 text-left">提交时间</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 底部操作按钮 -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="clearAllStoredData()"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 transition">
+          清空本地全部记录
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportToCSV('student')"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-eduhk-green text-white hover:bg-eduhk-dark transition">
+            导出学生数据 (.CSV)
+          </button>
+          <button type="button" onclick="exportToCSV('teacher')"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-eduhk-orange text-white hover:opacity-90 transition">
+            导出教师数据 (.CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心应用逻辑脚本 -->
+  <script>
+    // 1. 问卷题库配置（严格对齐 15 题纯中文分模块版）
+    const SURVEY_DATA = {
+      student: {
+        title: "初中生 STEM 课程评价与学习动机调查问卷",
+        subtitle: "Exploring the Impact of Incorporating Assessment Mechanisms into STEM Education on Middle School Students' Learning Motivation",
+        instructions: "<strong>填答说明：</strong>请回想你本学期参与的 STEM 课程项目（例如：制作智能交通灯系统）。本问卷无对错之分，请根据你的真实感受，在 <strong>1 到 7</strong> 之间点选最符合你情况的数字（<strong>1 = 完全不符合</strong>，<strong>4 = 一般</strong>，<strong>7 = 非常符合</strong>）。",
+        modules: [
+          { name: "模块一：形成性评价感知 (X)", range: [1, 4], color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+          { name: "模块二：基本心理需求满足 (M)", range: [5, 10], color: "bg-sky-50 text-sky-700 border-sky-200" },
+          { name: "模块三：STEM 学习动机与成就感 (Y)", range: [11, 15], color: "bg-amber-50 text-amber-700 border-amber-200" }
+        ],
+        questions: [
+          { id: "Q1", sub: "评分标准透明性", text: "老师提供的清晰评分标准（Rubric）让我从一开始就明白怎样才算优秀的 STEM 作品。" },
+          { id: "Q2", sub: "形成性反馈", text: "在制作项目的过程中，老师给予了及时且具体的反馈，帮我明确了改进方向。" },
+          { id: "Q3", sub: "自我评价", text: "填写反思日志或自评表让我能清楚地审视自己的学习进度与不足。" },
+          { id: "Q4", sub: "同伴互评", text: "评价同学的作品并收到他们的建议，让我对如何完善自己的设计有了新启发。" },
+          { id: "Q5", sub: "自主性 (SDT)", text: "在这个 STEM 项目中，我有充分的空间自主决定如何设计和改进作品。" },
+          { id: "Q6", sub: "自主性 (SDT)", text: "老师和评价机制鼓励我按自己的想法探索解决方案，而不是死记硬背标准答案。" },
+          { id: "Q7", sub: "胜任感 (SDT)", text: "通过一步步完成项目阶段性目标，我觉得自己有能力解决复杂的 STEM 问题。" },
+          { id: "Q8", sub: "胜任感 (SDT)", text: "当我的设计遇到故障时，我知道该如何利用所学知识去调试和克服困难。" },
+          { id: "Q9", sub: "归属感 (SDT)", text: "在小组合作和互评交流中，我感到自己被小组成员尊重、理解和支持。" },
+          { id: "Q10", sub: "归属感 (SDT)", text: "在 STEM 课堂上与老师和同学一起讨论改进方案，让我觉得自己是团队的重要一员。" },
+          { id: "Q11", sub: "内在动机", text: "我非常喜欢参与这项 STEM 活动，整个过程让我感到很投入。" },
+          { id: "Q12", sub: "内在动机", text: "即使没有老师或家长的督促，我也愿意主动花时间探索类似的 STEM 课题。" },
+          { id: "Q13", sub: "外在动机", text: "为了达到评价标准或获得理想成绩，我在项目各个阶段都付出了很大努力。" },
+          { id: "Q14", sub: "外在动机", text: "因为这门 STEM 课有规范的考核评价，我像对待主科一样高度重视它。" },
+          { id: "Q15", sub: "一般成就感", text: "成功做出并优化出自己的 STEM 作品，让我获得了强烈的成就感和自豪感。" }
+        ]
+      },
+      teacher: {
+        title: "初中 STEM 教师形成性评价实施与动机感知调查问卷",
+        subtitle: "Teacher Perceptions of Feasibility and Motivational Effects of Formative Assessment in STEM Lessons",
+        instructions: "<strong>填答说明：</strong>本问卷旨在考察您对在初中 STEM 课程中引入形成性评价机制的<strong>动机激励效果</strong>与<strong>课堂实施可行性</strong>的看法（对应研究目标 1）。请根据您的实际教学体验，在 <strong>1 到 7</strong> 之间点选最符合的选项（<strong>1 = 完全不符合</strong>，<strong>4 = 一般</strong>，<strong>7 = 非常符合</strong>）。",
+        modules: [
+          { name: "模块一：对学生心理需求与动机的激励效果", range: [1, 8], color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+          { name: "模块二：课堂实施可行性与现实约束", range: [9, 15], color: "bg-orange-50 text-orange-700 border-orange-200" }
+        ],
+        questions: [
+          { id: "Q1", sub: "持续学习热情", text: "嵌入形成性评价机制能显著维持学生在整个 STEM 项目周期内的学习热情。" },
+          { id: "Q2", sub: "自主性激发", text: "透明的评分标准（Rubrics）有助于学生在 STEM 探究中展现出更强的自主性。" },
+          { id: "Q3", sub: "胜任感提升", text: "阶段性的形成性反馈能帮助学生及时克服技术瓶颈，增强他们的学习胜任感。" },
+          { id: "Q4", sub: "归属感促进", text: "自评和同伴互评活动促进了小组内的深度协作，增强了学生的课堂归属感。" },
+          { id: "Q5", sub: "抗挫与韧性", text: "当学生作品在测试中失败时，多维评价反馈能引导他们主动迭代，而非半途而废。" },
+          { id: "Q6", sub: "外在目标驱动", text: "明确的阶段考核标准能有效提升学生按时完成项目任务的自律性与执行力。" },
+          { id: "Q7", sub: "学科重视度提升", text: "引入结构化评价提升了学生对 STEM 项目的重视度，不再将其视为“副科消遣”。" },
+          { id: "Q8", sub: "家校支持度改善", text: "规范的评价体系让家长更直观地看到学生的跨学科成长，提高了家长的认可度。" },
+          { id: "Q9", sub: "常规课时整合度", text: "在常规 STEM 课时内顺畅地开展形成性反馈、自评与互评是切实可行的。" },
+          { id: "Q10", sub: "学生自评准备度", text: "我所教的初中生具备开展客观、有效自我评价的认知能力。" },
+          { id: "Q11", sub: "学生互评有效性", text: "经过简单指导后，初中生能够在同伴互评中给出有建设性的改进意见。" },
+          { id: "Q12", sub: "跨学科标准设计", text: "制定既兼顾学科知识目标又平衡跨学科 STEM 能力的评价标准，在实践中是可操作的。" },
+          { id: "Q13", sub: "评价工具易用性", text: "本研究使用的评价量表与反思工具设计清晰，便于在日常课堂中快速上手。" },
+          { id: "Q14", sub: "教师工作负荷评估", text: "实施这套多维形成性评价体系不会给教师带来超出承受范围的额外工作负担。" },
+          { id: "Q15", sub: "长期推广意愿", text: "在今后的常规 STEM 教学中，我愿意继续沿用并推广这种结构化形成性评价机制。" }
+        ]
+      }
+    };
+
+    // 状态管理
+    let currentRole = 'student';
+    const STORAGE_KEY = 'eduhk_ses6045_stem_responses_v1';
+
+    // 页面加载初始化
+    window.onload = function () {
+      renderSurvey();
+      updateRecordBadge();
+    };
+
+    // 切换学生端 / 教师端
+    function switchRole(role) {
+      if (currentRole === role) return;
+      currentRole = role;
+
+      const tabStudent = document.getElementById('tabStudent');
+      const tabTeacher = document.getElementById('tabTeacher');
+
+      if (role === 'student') {
+        tabStudent.className = "py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 bg-eduhk-green text-white shadow-sm";
+        tabTeacher.className = "py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100";
+      } else {
+        tabTeacher.className = "py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 bg-eduhk-green text-white shadow-sm";
+        tabStudent.className = "py-3 px-4 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100";
+      }
+
+      document.getElementById('resultSummaryCard').classList.add('hidden');
+      document.getElementById('questionnaireForm').classList.remove('hidden');
+      renderSurvey();
+    }
+
+    // 渲染当前角色问卷
+    function renderSurvey() {
+      const config = SURVEY_DATA[currentRole];
+      document.getElementById('surveyTitle').textContent = config.title;
+      document.getElementById('surveySubtitle').textContent = config.subtitle;
+      document.getElementById('surveyInstructions').innerHTML = config.instructions;
+
+      // 渲染背景信息栏
+      const demoSection = document.getElementById('demographicSection');
+      if (currentRole === 'student') {
+        demoSection.innerHTML = `
+          <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-eduhk-orange inline-block"></span>
+            基本信息（用于实验组/对照组与前后测匹配）
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">所在组别 <span class="text-eduhk-orange">*</span></label>
+              <select id="stuGroup" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-eduhk-green">
+                <option value="实验组 (多维形成性评价)">实验组 (有形成性评价)</option>
+                <option value="对照组 (常规教学)">对照组 (常规教学)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">施测阶段 <span class="text-eduhk-orange">*</span></label>
+              <select id="stuStage" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-eduhk-green">
+                <option value="后测 (Post-test)">项目结束 (后测)</option>
+                <option value="前测 (Pre-test)">项目开始前 (前测)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">年级 <span class="text-eduhk-orange">*</span></label>
+              <select id="stuGrade" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-eduhk-green">
+                <option value="中一 (Grade 7)">中一 (Grade 7)</option>
+                <option value="中二 (Grade 8)">中二 (Grade 8)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">学号或姓名缩写 (选填)</label>
+              <input type="text" id="stuCode" placeholder="例如：7A-12"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-eduhk-green" />
+            </div>
+          </div>
+        `;
+        document.getElementById('interviewScreeningSection').classList.remove('hidden');
+      } else {
+        demoSection.innerHTML = `
+          <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-eduhk-orange inline-block"></span>
+            教师教学背景信息
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">任教主要学科 <span class="text-eduhk-orange">*</span></label>
+              <select id="teaSubject" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-eduhk-green">
+                <option value="综合科学 / 物理 / 生物">综合科学 / 物理 / 生物</option>
+                <option value="信息科技 / 电脑 / 编程">信息科技 / 电脑 / 编程</option>
+                <option value="设计与科技 / 工程">设计与科技 / 工程</option>
+                <option value="数学">数学</option>
+                <option value="跨学科 STEM 统筹">跨学科 STEM 统筹</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">STEM 教学经验 <span class="text-eduhk-orange">*</span></label>
+              <select id="teaYears" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-eduhk-green">
+                <option value="1-3年">1 - 3 年</option>
+                <option value="4-6年">4 - 6 年</option>
+                <option value="7年以上">7 年以上</option>
+                <option value="首次执教STEM项目">首次执教 STEM 项目</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">教师编号 / 称呼 (选填)</label>
+              <input type="text" id="teaCode" placeholder="例如：T01 或 李老师"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-eduhk-green" />
+            </div>
+          </div>
+        `;
+        document.getElementById('interviewScreeningSection').classList.add('hidden');
+      }
+
+      // 渲染 15 道李克特量表题
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      config.questions.forEach((q, idx) => {
+        const qNum = idx + 1;
+        const mod = config.modules.find(m => qNum >= m.range[0] && qNum <= m.range[1]);
+
+        // 若是模块第一题，插入模块分隔标题
+        if (mod && qNum === mod.range[0]) {
+          const modBanner = document.createElement('div');
+          modBanner.className = "pt-2 pb-1 flex items-center justify-between";
+          modBanner.innerHTML = `
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border ${mod.color}">
+              ${mod.name}
+            </span>
+            <span class="text-xs text-slate-400">第 ${mod.range[0]}–${mod.range[1]} 题</span>
+          `;
+          container.appendChild(modBanner);
+        }
+
+        const card = document.createElement('div');
+        card.id = `card_${q.id}`;
+        card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition-all hover:border-slate-300";
+
+        // 构建 1-7 圆圈选项
+        let circlesHtml = '';
+        for (let val = 1; val <= 7; val++) {
+          circlesHtml += `
+            <label class="flex flex-col items-center cursor-pointer group select-none">
+              <span class="text-xs font-semibold text-slate-500 mb-1.5 group-hover:text-eduhk-green">${val}</span>
+              <input type="radio" name="${q.id}" value="${val}" onchange="handleOptionChange('${q.id}')" class="sr-only likert-input" />
+              <span class="likert-circle w-9 h-9 sm:w-11 sm:h-11 rounded-full border-2 border-slate-300 flex items-center justify-center text-sm font-bold text-slate-600 bg-white group-hover:border-eduhk-green">
+                ${val}
+              </span>
+            </label>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 mb-2.5">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-slate-900 text-white">${q.id}</span>
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600">${q.sub}</span>
+            <span class="text-eduhk-orange font-bold text-sm">*</span>
+          </div>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed mb-5">
+            ${q.text}
+          </p>
+
+          <!-- 类比参考图的 7 点李克特量表布局 -->
+          <div class="bg-slate-50/80 rounded-xl p-3.5 sm:p-4 border border-slate-100">
+            <div class="flex items-center justify-between gap-1 sm:gap-3 max-w-2xl mx-auto">
+              <span class="text-[11px] sm:text-xs font-medium text-slate-500 w-16 sm:w-24 text-left leading-tight shrink-0">
+                完全不符合<br><span class="text-[10px] text-slate-400">Not at all true</span>
+              </span>
+
+              <div class="flex-1 flex items-center justify-between gap-1 sm:gap-2">
+                ${circlesHtml}
+              </div>
+
+              <span class="text-[11px] sm:text-xs font-medium text-slate-500 w-16 sm:w-24 text-right leading-tight shrink-0">
+                非常符合<br><span class="text-[10px] text-slate-400">Very true</span>
+              </span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    // 选项变更处理
+    function handleOptionChange(qId) {
+      const card = document.getElementById(`card_${qId}`);
+      if (card) {
+        card.classList.remove('missing-highlight');
+      }
+      updateProgress();
+    }
+
+    // 更新作答进度条
+    function updateProgress() {
+      const total = 15;
+      let answered = 0;
+      for (let i = 1; i <= total; i++) {
+        const checked = document.querySelector(`input[name="Q${i}"]:checked`);
+        if (checked) answered++;
+      }
+      const pct = Math.round((answered / total) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `已完成 ${answered} / ${total} 题 (${pct}%)`;
+    }
+
+    // 切换访谈联系方式输入框
+    function toggleInterviewContact(show) {
+      const box = document.getElementById('interviewContactBox');
+      if (show) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    // 表单提交与校验
+    document.getElementById('questionnaireForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // 检查是否有未填题目
+      const answers = {};
+      for (let i = 1; i <= 15; i++) {
+        const qKey = `Q${i}`;
+        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
+        if (!selected) {
+          const missingCard = document.getElementById(`card_${qKey}`);
+          missingCard.classList.add('missing-highlight');
+          missingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast(`请先完成第 ${i} 题（${qKey}）后再提交！`);
+          return;
+        }
+        answers[qKey] = parseInt(selected.value, 10);
+      }
+
+      // 组装完整记录对象
+      const timestamp = new Date().toLocaleString('zh-CN', { hour12: false });
+      let record = {
+        id: 'REC_' + Date.now(),
+        role: currentRole,
+        timestamp: timestamp,
+        answers: answers
+      };
+
+      let summaryMetrics = [];
+
+      if (currentRole === 'student') {
+        record.group = document.getElementById('stuGroup').value;
+        record.stage = document.getElementById('stuStage').value;
+        record.grade = document.getElementById('stuGrade').value;
+        record.code = document.getElementById('stuCode').value.trim() || '匿名';
+        record.interviewConsent = document.querySelector('input[name="interviewConsent"]:checked').value;
+        record.interviewName = document.getElementById('interviewName').value.trim();
+        record.interviewClass = document.getElementById('interviewClass').value.trim();
+
+        const meanFA = calcMean([answers.Q1, answers.Q2, answers.Q3, answers.Q4]);
+        const meanBPN = calcMean([answers.Q5, answers.Q6, answers.Q7, answers.Q8, answers.Q9, answers.Q10]);
+        const meanMOT = calcMean([answers.Q11, answers.Q12, answers.Q13, answers.Q14, answers.Q15]);
+
+        record.means = {
+          "形成性评价感知(X)": meanFA,
+          "基本心理需求(M)": meanBPN,
+          "学习动机与成就(Y)": meanMOT
+        };
+
+        summaryMetrics = [
+          { label: "形成性评价感知 (X)", sub: "Q1–Q4 均分", val: meanFA, color: "text-emerald-700 bg-emerald-50" },
+          { label: "基本心理需求满足 (M)", sub: "Q5–Q10 均分", val: meanBPN, color: "text-sky-700 bg-sky-50" },
+          { label: "STEM 学习动机 (Y)", sub: "Q11–Q15 均分", val: meanMOT, color: "text-amber-700 bg-amber-50" }
+        ];
+      } else {
+        record.subject = document.getElementById('teaSubject').value;
+        record.years = document.getElementById('teaYears').value;
+        record.code = document.getElementById('teaCode').value.trim() || '匿名教师';
+
+        const meanMotEffect = calcMean([answers.Q1, answers.Q2, answers.Q3, answers.Q4, answers.Q5, answers.Q6, answers.Q7, answers.Q8]);
+        const meanFeasibility = calcMean([answers.Q9, answers.Q10, answers.Q11, answers.Q12, answers.Q13, answers.Q14, answers.Q15]);
+
+        record.means = {
+          "动机激励效果感知": meanMotEffect,
+          "课堂实施可行性": meanFeasibility
+        };
+
+        summaryMetrics = [
+          { label: "动机激励效果感知", sub: "Q1–Q8 均分", val: meanMotEffect, color: "text-emerald-700 bg-emerald-50" },
+          { label: "课堂实施可行性", sub: "Q9–Q15 均分", val: meanFeasibility, color: "text-orange-700 bg-orange-50" },
+          { label: "综合认可度", sub: "全部 15 题均分", val: calcMean(Object.values(answers)), color: "text-slate-700 bg-slate-100" }
+        ];
+      }
+
+      // 存入 localStorage
+      saveRecord(record);
+
+      // 展示即时反馈卡片
+      renderResultSummary(summaryMetrics);
+      showToast("问卷提交成功！数据已保存。");
+    });
+
+    function calcMean(arr) {
+      const sum = arr.reduce((a, b) => a + b, 0);
+      return (sum / arr.length).toFixed(2);
+    }
+
+    function renderResultSummary(metrics) {
+      const grid = document.getElementById('dimensionScoresGrid');
+      grid.innerHTML = metrics.map(m => `
+        <div class="rounded-2xl p-4 border border-slate-100 ${m.color}">
+          <div class="text-xs font-semibold opacity-80">${m.label}</div>
+          <div class="text-2xl sm:text-3xl font-extrabold my-1">${m.val} <span class="text-xs font-normal opacity-75">/ 7.00</span></div>
+          <div class="text-[11px] opacity-75">${m.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('questionnaireForm').classList.add('hidden');
+      const card = document.getElementById('resultSummaryCard');
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function startAnotherResponse() {
+      document.getElementById('resultSummaryCard').classList.add('hidden');
+      document.getElementById('questionnaireForm').classList.remove('hidden');
+      resetCurrentForm(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCurrentForm(silent = false) {
+      document.getElementById('questionnaireForm').reset();
+      toggleInterviewContact(false);
+      document.querySelectorAll('.missing-highlight').forEach(el => el.classList.remove('missing-highlight'));
+      updateProgress();
+      if (!silent) showToast("表单已清空");
+    }
+
+    // 本地存储读写
+    function getStoredRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecord(record) {
+      const list = getStoredRecords();
+      list.push(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateRecordBadge();
+    }
+
+    function updateRecordBadge() {
+      const count = getStoredRecords().length;
+      document.getElementById('recordCountBadge').textContent = count;
+    }
+
+    // 提示 Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3000);
+    }
+
+    // 二维码模态框逻辑
+    let qrInstance = null;
+    function openQrModal() {
+      const modal = document.getElementById('qrModal');
+      const container = document.getElementById('qrcodeContainer');
+      const urlDisplay = document.getElementById('currentUrlDisplay');
+      const currentUrl = window.location.href;
+
+      container.innerHTML = '';
+      urlDisplay.textContent = currentUrl;
+
+      try {
+        qrInstance = new QRCode(container, {
+          text: currentUrl,
+          width: 180,
+          height: 180,
+          colorDark: "#006847",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (err) {
+        container.innerHTML = '<p class="text-xs text-slate-500 p-4">当前环境链接过长，部署为公网网址后即可生成二维码</p>';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.add('hidden');
+    }
+
+    function copyCurrentUrl() {
+      const textArea = document.createElement("textarea");
+      textArea.value = window.location.href;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("已复制当前页面链接！");
+      } catch (err) {
+        showToast("复制失败，请手动复制地址栏链接");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // 数据查看与导出模态框逻辑
+    function openDataModal() {
+      const records = getStoredRecords();
+      const emptyBox = document.getElementById('emptyDataPlaceholder');
+      const tableWrap = document.getElementById('dataTableWrapper');
+      const tbody = document.getElementById('dataTableBody');
+
+      if (records.length === 0) {
+        emptyBox.classList.remove('hidden');
+        tableWrap.classList.add('hidden');
+      } else {
+        emptyBox.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        tbody.innerHTML = records.slice().reverse().map((r, i) => {
+          const idx = records.length - i;
+          const roleBadge = r.role === 'student'
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">学生</span>'
+            : '<span class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 font-semibold">教师</span>';
+          const info = r.role === 'student'
+            ? `${r.group} | ${r.stage} | ${r.grade} (${r.code})`
+            : `${r.subject} | ${r.years} (${r.code})`;
+          const meansStr = Object.entries(r.means || {}).map(([k, v]) => `${k}: <strong>${v}</strong>`).join('； ');
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2.5 text-slate-500">#${idx}</td>
+              <td class="px-3 py-2.5">${roleBadge}</td>
+              <td class="px-3 py-2.5 text-slate-700">${info}</td>
+              <td class="px-3 py-2.5 text-slate-700">${meansStr}</td>
+              <td class="px-3 py-2.5 text-slate-400 whitespace-nowrap">${r.timestamp}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('dataModal').classList.remove('hidden');
+    }
+
+    function closeDataModal() {
+      document.getElementById('dataModal').classList.add('hidden');
+    }
+
+    function clearAllStoredData() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateRecordBadge();
+      openDataModal();
+      showToast("本地记录已全部清空");
+    }
+
+    // 导出 UTF-8 BOM CSV 文件（可直接用 Excel / SPSS 打开无乱码）
+    function exportToCSV(targetRole) {
+      const records = getStoredRecords().filter(r => r.role === targetRole);
+      if (records.length === 0) {
+        showToast(`暂无${targetRole === 'student' ? '学生' : '教师'}问卷数据可导出`);
+        return;
+      }
+
+      let headers = [];
+      let rows = [];
+
+      if (targetRole === 'student') {
+        headers = [
+          "ID", "提交时间", "组别", "施测阶段", "年级", "学生编号",
+          "Q1_评分标准", "Q2_形成性反馈", "Q3_自我评价", "Q4_同伴互评",
+          "Q5_自主性1", "Q6_自主性2", "Q7_胜任感1", "Q8_胜任感2", "Q9_归属感1", "Q10_归属感2",
+          "Q11_内在动机1", "Q12_内在动机2", "Q13_外在动机1", "Q14_外在动机2", "Q15_一般成就感",
+          "均分_形成性评价X", "均分_基本心理需求M", "均分_学习动机Y",
+          "访谈意愿", "访谈姓名", "访谈班级"
+        ];
+        rows = records.map(r => [
+          r.id, r.timestamp, r.group, r.stage, r.grade, r.code,
+          r.answers.Q1, r.answers.Q2, r.answers.Q3, r.answers.Q4,
+          r.answers.Q5, r.answers.Q6, r.answers.Q7, r.answers.Q8, r.answers.Q9, r.answers.Q10,
+          r.answers.Q11, r.answers.Q12, r.answers.Q13, r.answers.Q14, r.answers.Q15,
+          r.means["形成性评价感知(X)"], r.means["基本心理需求(M)"], r.means["学习动机与成就(Y)"],
+          r.interviewConsent, r.interviewName || "", r.interviewClass || ""
+        ]);
+      } else {
+        headers = [
+          "ID", "提交时间", "任教学科", "STEM教龄", "教师编号",
+          "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8",
+          "Q9", "Q10", "Q11", "Q12", "Q13", "Q14", "Q15",
+          "均分_动机激励效果", "均分_课堂实施可行性"
+        ];
+        rows = records.map(r => [
+          r.id, r.timestamp, r.subject, r.years, r.code,
+          r.answers.Q1, r.answers.Q2, r.answers.Q3, r.answers.Q4, r.answers.Q5, r.answers.Q6, r.answers.Q7, r.answers.Q8,
+          r.answers.Q9, r.answers.Q10, r.answers.Q11, r.answers.Q12, r.answers.Q13, r.answers.Q14, r.answers.Q15,
+          r.means["动机激励效果感知"], r.means["课堂实施可行性"]
+        ]);
+      }
+
+      const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const csvContent = "\uFEFF" + [headers.map(escapeCsv).join(","), ...rows.map(row => row.map(escapeCsv).join(","))].join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `STEM_Survey_${targetRole}_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("CSV 文件已开始下载！");
+    }
+  </script>
+</body>
+</html>
